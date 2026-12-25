@@ -1897,7 +1897,7 @@
 // ============================================================
 // CONFIGURATION
 // ============================================================
-const API_BASE_URL = 'https://script.google.com/macros/s/AKfycbwgcjLsWWMLgAjmdyNCeRQoxNCh025cZoKkBmL_nTpMPX2MOM7b3brUUtCSs_GRCnFAcA/exec';
+const API_BASE_URL = 'https://script.google.com/macros/s/AKfycbw8fm0efAGvY-EdKpmHKTZum_JWOoAEDkidcp9EFK4b5K_JOo_z5IZcAer8r1z6CAnHQw/exec';
 
 // ============================================================
 // EXPERTISE OPTIONS
@@ -2244,6 +2244,8 @@ function renderTabs() {
             { id: 'model-a', label: '📈 Model-A' },
             { id: 'model-b', label: '📈 Model-B' },
             { id: 'model-c', label: '📈 Model-C' },
+            { id: 'model-d', label: '📈 Model-D' },
+            { id: 'model-e', label: '📈 Model-E' },
             { id: 'publications', label: '📰 Publications' },
             { id: 'analysis', label: '📋 Analysis' }
         ];
@@ -2296,6 +2298,12 @@ function renderTabContent(tabId) {
                 break;
             case 'model-c':
                 renderModel(container, 'C', 'Automated Pagination by Editorial');
+                break;
+            case 'model-d':
+                renderModel(container, 'D', 'Model-D');
+                break;
+            case 'model-e':
+                renderModel(container, 'E', 'Model-E');
                 break;
             case 'publications':
                 renderPublications(container);
@@ -2627,6 +2635,10 @@ function renderModel(container, modelType, title) {
     
     const grandTotal = totalPD + totalADVT + totalReliever + totalEvent + totalOther;
     
+    // For Model-D and Model-E, only show 3 items in pie chart (Page Designer, ADVT, Reliever)
+    // For Model-A, B, C, show all 5 items
+    const showAllItems = (modelType === 'A' || modelType === 'B' || modelType === 'C');
+    
     const validData = data.filter(row => {
         const total = (row['Page Designer'] || 0) + (row['ADVT'] || 0) + (row['Reliever'] || 0) + (row['Event'] || 0) + (row['Other'] || 0);
         return total > 0;
@@ -2719,12 +2731,14 @@ function renderModel(container, modelType, title) {
     setTimeout(() => {
         validData.forEach((row, index) => {
             const chartId = 'pie_' + modelType + '_' + index;
-            drawPieChartForUnit(chartId, row, pieColors);
+            // Pass showAllItems to determine how many slices to show
+            drawPieChartForUnit(chartId, row, pieColors, showAllItems);
         });
     }, 100);
 }
 
-function drawPieChartForUnit(canvasId, row, pieColors) {
+
+function drawPieChartForUnit(canvasId, row, pieColors, showAllItems) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
     
@@ -2735,13 +2749,26 @@ function drawPieChartForUnit(canvasId, row, pieColors) {
     const centerY = height / 2;
     const radius = Math.min(width, height) / 2 - 12;
     
-    const categories = [
-        { key: 'Page Designer', value: row['Page Designer'] || 0 },
-        { key: 'ADVT', value: row['ADVT'] || 0 },
-        { key: 'Reliever', value: row['Reliever'] || 0 },
-        { key: 'Event', value: row['Event'] || 0 },
-        { key: 'Other', value: row['Other'] || 0 }
-    ];
+    // Build categories based on showAllItems flag
+    let categories = [];
+    
+    if (showAllItems) {
+        // For Model-A, B, C - show all 5 items
+        categories = [
+            { key: 'Page Designer', value: row['Page Designer'] || 0 },
+            { key: 'ADVT', value: row['ADVT'] || 0 },
+            { key: 'Reliever', value: row['Reliever'] || 0 },
+            { key: 'Event', value: row['Event'] || 0 },
+            { key: 'Other', value: row['Other'] || 0 }
+        ];
+    } else {
+        // For Model-D and Model-E - show only 3 items
+        categories = [
+            { key: 'Page Designer', value: row['Page Designer'] || 0 },
+            { key: 'ADVT', value: row['ADVT'] || 0 },
+            { key: 'Reliever', value: row['Reliever'] || 0 }
+        ];
+    }
     
     const filteredData = categories.filter(item => item.value > 0);
     
